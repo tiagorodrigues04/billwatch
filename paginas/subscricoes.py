@@ -260,9 +260,10 @@ else:
     resultados = zona.container()   # substitui o talão a cinzento
     with resultados:
         st.divider()
-        titulo, corrigir = st.columns([3, 1], vertical_alignment="bottom")
+        # O título à esquerda e o "Corrigir" à direita, na mesma linha também no telemóvel.
+        titulo = st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center")
         titulo.subheader("O talão do exemplo" if usar_exemplo and not ficheiros else "O teu talão", anchor=False)
-        with corrigir.popover("Corrigir", width="stretch"):
+        with titulo.popover("Corrigir", type="tertiary", icon=":material/edit:"):
             recorrentes, possiveis, partilhas, divisoes = _corrigir(recorrentes, possiveis, partilhas)
         recorrentes = aplicar_partilhas(recorrentes, partilhas, divisoes)
 

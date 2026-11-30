@@ -27,16 +27,21 @@ def _esquecer_ofertas() -> None:
     st.session_state[_OFERTAS_GUARDADAS] = None
 
 
+def _valores_de_exemplo() -> None:
+    """Uma fatura típica de um T2 (inventada), para ver a comparação sem ter a fatura à mão."""
+    st.session_state.update(EXEMPLO)
+
+
+EXEMPLO = {"consumo": 185.0, "dias": 30, "potencia": 4.6, "preco_kwh": 0.158, "termo_fixo": 0.265}
+
 cabecalho("A tua luz está cara?",
           "Carrega a fatura da luz em PDF ou escreve os valores à mão. O BillWatch calcula quanto pagarias "
           "com outras ofertas, para o mesmo consumo.")
 
 _base = ofertas_base()
 if "fonte" in _base and _base["fonte"].astype(str).str.contains("EXEMPLO", case=False).any():
-    st.warning("**Demonstração.** As ofertas desta página são de comercializadoras fictícias, com preços "
-               "inventados: servem para mostrar como funciona a comparação. A leitura da fatura e as contas são "
-               "reais. Para comparar com preços atuais, carrega uma tabela de ofertas em *Usar a minha tabela de "
-               "ofertas*, ou usa o simulador da ERSE.", icon=":material/science:")
+    st.warning("**Demonstração:** as ofertas são de comercializadoras fictícias, com preços inventados. Para "
+               "preços reais, usa *Usar a minha tabela de ofertas* ou o simulador da ERSE.", icon=":material/science:")
 
 LIMITES = {"consumo": 10000.0, "dias": 90, "preco_kwh": 1.0, "termo_fixo": 3.0}   # máximos dos campos
 
@@ -77,7 +82,8 @@ c1, c2 = st.columns(2)
 consumo = c1.number_input("Consumo no período (kWh)", 0.0, LIMITES["consumo"], key="consumo", placeholder="ex.: 185",
                           step=1.0, persist_state="session")
 dias = c2.number_input("Dias do período", 1, LIMITES["dias"], key="dias", persist_state="session")
-potencia = c1.selectbox("Potência contratada (kVA)", POTENCIAS_PADRAO, key="potencia", persist_state="session")
+potencia = c1.selectbox("Potência contratada (kVA)", POTENCIAS_PADRAO, key="potencia", persist_state="session",
+                        format_func=lambda kva: f"{kva:g} kVA".replace(".", ","))
 preco_kwh = c2.number_input("Preço da energia (€/kWh)", 0.0, LIMITES["preco_kwh"], key="preco_kwh", placeholder="ex.: 0,1580",
                             step=0.001, format="%.4f", persist_state="session")
 termo_fixo = c1.number_input("Termo fixo (€/dia)", 0.0, LIMITES["termo_fixo"], key="termo_fixo", placeholder="ex.: 0,2650",
@@ -102,6 +108,8 @@ if proprio is not None:
 
 if not consumo:
     discreto("Escreve pelo menos o consumo para ver a comparação.")
+    st.button("Experimentar com valores de exemplo", on_click=_valores_de_exemplo, type="tertiary",
+              icon=":material/bolt:", key="luz_exemplo")
 else:
     custo_atual = custo_periodo(consumo, dias, termo_fixo, preco_kwh) if preco_kwh and termo_fixo else None
     resultado = comparar(consumo, potencia, ofertas, custo_atual=custo_atual, dias=dias)
