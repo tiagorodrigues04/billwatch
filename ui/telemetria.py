@@ -38,7 +38,7 @@ _ULTIMA_PAGINA = "_telemetria_pagina"
 _log = logging.getLogger("billwatch.telemetria")
 
 
-def _configuracao(nome: str) -> str | None:
+def configuracao(nome: str) -> str | None:
     """Uma variável de ambiente ou, no Streamlit Cloud, um dos Secrets (opcional: pode faltar)."""
     valor = os.environ.get(nome, "").strip()
     if valor:
@@ -62,7 +62,7 @@ def limpar_evento(evento: dict) -> dict:
 @st.cache_resource(show_spinner=False)
 def _cliente():
     """Um cliente por processo. None sem chave, ou sem o pacote posthog (versão do browser)."""
-    chave = _configuracao(VARIAVEL_CHAVE)
+    chave = configuracao(VARIAVEL_CHAVE)
     if not chave:
         _log.warning("%s variable required by PostHog is missing or un-configured, this causes events to be "
                      "silently missed. This error stops appearing once %s is configured",
@@ -74,7 +74,7 @@ def _cliente():
         return None
     return Posthog(
         chave,
-        host=_configuracao(VARIAVEL_HOST) or HOST_PADRAO,
+        host=configuracao(VARIAVEL_HOST) or HOST_PADRAO,
         enable_exception_autocapture=True,
         capture_exception_code_variables=False,
         disable_geoip=True,

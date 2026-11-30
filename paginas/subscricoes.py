@@ -6,9 +6,10 @@ import pandas as pd
 import streamlit as st
 
 from contas.partilhas import aplicar_partilhas
+from contas.talao_guardado import resumo_para_guardar
 from contas.recorrentes import (DIAS_EXTRATO_CURTO, NOTA_EXPERIMENTAL, PERIODO, confirmados, euro, juntar_linhas,
                                 linha_fixa, resumo, sem_sufixo)
-from ui import telemetria
+from ui import conta, telemetria
 from ui.componentes import Linha, barras, cabecalho, contagem, discreto, em_euros, passos, talao, talao_a_cinzento
 from ui.dados import analisar, csv_exemplo, juntar, ler_extrato, movimentos
 from ui.extratos import CARREGADOR, esquecer_ficheiros, ficheiros_guardados, guardar_ficheiros, publicar
@@ -219,6 +220,8 @@ usar_exemplo = not ficheiros and linha.toggle("Ver com dados de exemplo", value=
                                               persist_state="session")
 linha.download_button("Descarregar o extrato de exemplo", csv_exemplo(), "extrato_exemplo.csv", "text/csv",
                       type="tertiary", icon=":material/download:")
+# Entrar, criar conta ou sair (só aparece se as contas estiverem ligadas: ver ui/conta.py)
+conta.entrar_ou_sair(st.container(horizontal=True, vertical_alignment="center", gap="small"))
 
 avisos = st.container()      # ficheiros que não deu para ler (aparecem por cima do talão)
 zona = st.empty()            # o talão a cinzento enquanto lê e analisa, e depois os resultados
@@ -276,6 +279,8 @@ else:
                   f"{contagem(len(extrato), 'movimento')} de {contagem(n_lidos, 'ficheiro')}")
         blocos, rodape_talao = _blocos_do_talao(recorrentes, possiveis, dias < DIAS_EXTRATO_CURTO)
         talao(["BillWatch", "Contas fixas", periodo, origem], blocos, rodape_talao)
+        if ficheiros:   # o talão dos teus extratos, não o do exemplo; guarda-se só o resumo (contas/talao_guardado.py)
+            conta.botao_guardar(lambda: resumo_para_guardar(recorrentes, extrato, nome))
 
         custos = recorrentes[recorrentes["ativa"] & ~recorrentes["poupanca"] & ~recorrentes["entre_contas"]] \
             if not recorrentes.empty else recorrentes
@@ -333,3 +338,6 @@ else:
             st.slider("Variação máxima do valor", 0.05, 0.5, 0.15, 0.05, key="p_var", persist_state="session")
 
         mostrar_leitura(extrato, ficheiros)
+
+# Os talões guardados na conta: aparecem mesmo sem extrato carregado (é para isso que se guardam).
+conta.os_meus_taloes()

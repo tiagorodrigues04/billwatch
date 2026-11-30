@@ -7,4 +7,5 @@ openpyxl>=3.1
 python-calamine>=0.2
 xlrd>=2.0
 lxml>=5
+supabase~=2.34        # contas para guardar o talão (ui/conta.py); opcional, sem chaves não faz nada
 posthog~=8.0         # relatórios de erros anónimos (ui/telemetria.py); opcional, sem chave não faz nada

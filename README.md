@@ -95,6 +95,22 @@ POSTHOG_HOST = "https://eu.i.posthog.com"
 
 Sem a chave, a app funciona igual e não envia nada. A versão no browser também não envia nada.
 
+## Contas (Supabase)
+
+Quem quiser pode criar uma conta (email e palavra-passe, com o [Supabase Auth](https://supabase.com/docs/guides/auth))
+e guardar o talão, para o voltar a ver sem carregar o extrato. Guarda-se **só o resumo**: para cada serviço, o
+nome, a categoria, o valor por mês (a tua parte, nas contas divididas) e a frequência, mais o total por mês e a
+data em que foi guardado. Nunca os movimentos, as descrições, as datas dos pagamentos, os ficheiros, o nome do
+titular nem os nomes de quem divide as contas; uma transferência fixa para uma pessoa fica como "Transferência
+para uma pessoa" (`contas/talao_guardado.py`). A conta guarda também o email e a palavra-passe (cifrada pelo
+Supabase). Cada pessoa pode apagar um talão ou tudo o que guardou (*Apagar os meus dados*).
+
+A tabela está em `supabase/taloes.sql`, com Row Level Security: cada pessoa só vê, guarda e apaga os seus
+talões (`auth.uid() = user_id`), e um talão guardado não se altera. A app fala com o Supabase só em
+`ui/conta.py`, com a chave publicável; nos testes, o Supabase é trocado por uma versão em memória
+(`tests/armazem_falso.py`). Para ligar, corre o SQL no Supabase e põe `SUPABASE_URL` e `SUPABASE_KEY` nos
+Secrets (ver `.streamlit/secrets.toml.example`). Sem as chaves, e na versão no browser, as contas não aparecem.
+
 ## Versão no browser
 
 A mesma app corre sem servidor em
@@ -165,6 +181,7 @@ ui/
   dados.py              Leituras e análise com cache (os cliques não repetem as contas)
   extratos.py           Os extratos carregados, partilhados entre as páginas
   telemetria.py         Relatórios de erros e estatísticas anónimas para o PostHog (opcional)
+  conta.py              Contas (Supabase): entrar, guardar o resumo do talão e voltar a vê-lo (opcional)
 contas/                 A lógica, sem Streamlit (testável à parte)
   texto.py              Ler números e datas escritos de qualquer forma; anonimizar
   extrato.py            CSV/Excel/HTML → tabela → (data, descricao, valor); nome do comerciante
@@ -175,6 +192,7 @@ contas/                 A lógica, sem Streamlit (testável à parte)
   partilhas.py          Contas divididas: quem te paga parte de uma conta, e a tua parte
   supermercados.py      Compras por cadeia, idas pequenas e o índice de preços da DECO
   energia.py            Fatura da luz e comparação de ofertas
+  talao_guardado.py     O resumo do talão que se guarda na conta (só serviços, valores e frequências)
   exemplo.py            Extrato fictício da demo e dos testes
 avaliacao/              Medir a qualidade da deteção
   gerar.py              Extratos fictícios rotulados (cada movimento sabe se é subscrição)
@@ -190,6 +208,7 @@ dados/                  Ofertas de luz (VALORES DE EXEMPLO), índice de preços 
 tests/                  Testes da lógica, dos formatos, da interface e da qualidade mínima
   cenarios.py           Extratos pequenos com os casos entre contas, anuais e contas divididas
 docs/                   Imagens do README
+supabase/taloes.sql     A tabela dos talões guardados, com Row Level Security (correr no Supabase)
 .github/workflows/      Corre os testes a cada alteração e publica a versão no browser
 ```
 
