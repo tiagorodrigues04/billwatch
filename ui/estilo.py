@@ -47,7 +47,12 @@ h1, h2, h3 { text-wrap: balance; }
 .bw-passos li::before { content: counter(passo); display: block; font-weight: 800; font-size: 1.4rem;
                         line-height: 1; color: var(--tinta); margin-bottom: .45rem; }
 .bw-passos strong { display: block; color: var(--tinta); font-weight: 700; margin-bottom: .1rem; }
-@media (max-width: 640px) { .bw-passos { grid-template-columns: 1fr; gap: .9rem; } }
+/* No telemóvel o número fica ao lado do título, em vez de por cima: os passos ocupam metade da altura. */
+@media (max-width: 640px) {
+  .bw-passos { grid-template-columns: 1fr; gap: .8rem; }
+  .bw-passos li { display: grid; grid-template-columns: 1.6rem 1fr; border-top: none; padding-top: 0; }
+  .bw-passos li::before { grid-row: 1 / span 2; font-size: 1.15rem; margin: .1rem 0 0; }
+}
 
 /* ---------- zona de carregar ficheiros (em português) ---------- */
 [data-testid="stFileUploaderDropzone"] { background: var(--folha); border: 1.5px dashed var(--grafite);
@@ -77,7 +82,7 @@ h1, h2, h3 { text-wrap: balance; }
 .bw-lista li { margin-bottom: .45rem; }
 
 /* ---------- o talão ---------- */
-.bw-talao { position: relative; background: var(--folha); max-width: 470px; margin: .75rem 0 2.75rem;
+.bw-talao { position: relative; background: var(--folha); max-width: 470px; margin: .75rem auto 2.75rem;
             padding: 1.6rem 1.6rem 1.9rem; color: var(--tinta);
             font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .85rem; line-height: 1.55;
             filter: drop-shadow(0 1px 1px rgba(27,43,68,.10)) drop-shadow(0 8px 18px rgba(27,43,68,.10));

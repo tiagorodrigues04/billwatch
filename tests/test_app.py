@@ -310,3 +310,15 @@ def test_a_tabela_de_ofertas_carregada_fica_ao_ir_a_outra_pagina(app):
     assert any("A usar ofertas.csv, que carregaste antes." in c.value for c in app.caption)
     next(b for b in app.button if b.label == "Tirar").click().run()
     assert "Ofertas de exemplo, não são preços reais" in _talao(app)
+
+
+def test_luz_vazia_tem_um_botao_para_experimentar_com_valores_de_exemplo(app):
+    app.switch_page("paginas/luz.py").run()
+    assert "A comparação" not in [s.value for s in app.subheader]
+    assert app.selectbox(key="potencia").format_func(4.6) == "4,6 kVA"     # vírgula, como em Portugal
+    app.button(key="luz_exemplo").click().run()
+    assert not app.exception
+    assert app.number_input(key="consumo").value == 185.0
+    assert "A comparação" in [s.value for s in app.subheader]
+    t = _talao(app)
+    assert "185 kWh em 30 dias, 4,6 kVA" in t and "Poupavas por ano" in t
