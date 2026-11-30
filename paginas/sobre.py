@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from ui import telemetria
+from ui import conta, telemetria
 from ui.componentes import cabecalho
 
 cabecalho("Como funciona",
@@ -76,3 +76,13 @@ if telemetria.disponivel():   # só na app com servidor; a versão do browser n�
         "perfis, só um código ao acaso que dura enquanto a página estiver aberta.")
     st.toggle("Enviar relatórios de erros e estatísticas anónimas", value=telemetria.ativa(), key="telemetria",
               on_change=lambda: telemetria.desligar(not st.session_state["telemetria"]))
+
+if conta.disponivel():   # só com as contas ligadas (ui/conta.py); a versão do browser não tem contas
+    st.markdown(
+        "Se criares uma conta, podes guardar o talão para o voltares a ver sem carregar o extrato. Guarda-se "
+        "**só o resumo**: para cada serviço, o nome, a categoria, o valor por mês e a frequência, mais o "
+        "total por mês e a data em que o guardaste. Nunca os movimentos, as descrições, as datas dos "
+        "pagamentos, os ficheiros nem o teu nome; uma transferência fixa para uma pessoa fica só como "
+        "\"Transferência para uma pessoa\". Para entrares, a conta guarda o teu email e a palavra-passe "
+        "(cifrada). Tudo fica no Supabase, num servidor na UE, e só tu vês os teus talões. Em *Os teus talões"
+        " guardados* podes apagar um talão ou tudo de uma vez, com *Apagar os meus dados*.")
